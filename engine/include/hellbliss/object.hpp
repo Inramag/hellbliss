@@ -6,7 +6,6 @@
 
 #include <memory>
 #include <string>
-#include <type_traits>
 #include <vector>
 
 namespace hellbliss {
@@ -31,10 +30,8 @@ namespace hellbliss {
     void set_parent(Object* parent);
     void destroy();
 
-    template<typename T>
+    template<ScriptConcept T>
     T& add_script() {
-      static_assert(std::is_base_of_v<Script, T>);
-
       if (auto* existing = get_script<T>()) return *existing;
 
       auto script = std::make_unique<T>();
@@ -45,11 +42,9 @@ namespace hellbliss {
       return ref;
     }
 
-    template<typename T>
+    template<ScriptConcept T>
     T* get_script() {
-      static_assert(std::is_base_of_v<Script, T>);
-
-      for (auto& script : scripts_)
+      for (const auto& script : scripts_)
         if (auto* result = dynamic_cast<T*>(script.get()))
           return result;
 

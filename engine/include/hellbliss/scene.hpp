@@ -1,5 +1,6 @@
 #pragma once
 
+#include "hellbliss/script.hpp"
 #include <hellbliss/object.hpp>
 
 #include <memory>
@@ -13,6 +14,7 @@ namespace hellbliss {
 
   public:
     template<typename... Scripts>
+    requires ScriptsConcept<Scripts...>
     Object& create_object(std::string name = "object", Object* parent = nullptr, vec3i pos = {0, 0, 0}, vec2i size = {100, 100}) {
       auto object = std::make_unique<Object>(std::move(name), parent, pos, size);
 

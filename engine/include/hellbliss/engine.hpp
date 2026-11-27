@@ -19,9 +19,8 @@ namespace hellbliss {
     void create_window(vec2i size, const char* title);
     void run();
 
-    template<typename T>
+    template<ScriptConcept T>
     Object& create_object() {
-      static_assert(std::is_base_of_v<Script, T>, "T must inherit fron hellbliss::Script");
       return scene_.create_object<T>();
     }
     
