@@ -43,6 +43,18 @@ namespace hellbliss {
     }
   }
 
+  bool Resources::unload_texture(const std::string& id) {
+    auto it = textures.find(id);
+    if (it == textures.end()) {
+      core::Logger::log("resources.unload.texture: " + id + " NOT FOUND\n");
+      return false;
+    }
+
+    textures.erase(it);
+    core::Logger::log("resources.unload.texture: " + id + " SUCCESS\n");
+    return true;
+  }
+
   resources::Texture* Resources::get_texture(const std::string& id) {
     auto it = textures.find(id);
     if (it == textures.end()) return nullptr;
@@ -73,9 +85,21 @@ namespace hellbliss {
     }
   }
 
-    resources::Shader* Resources::get_shader(const std::string& id) {
-        auto it = shaders.find(id);
-        if (it == shaders.end()) return nullptr;
-        return it->second.get();
+  bool Resources::unload_shader(const std::string& id) {
+    auto it = shaders.find(id);
+    if (it == shaders.end()) {
+      core::Logger::log("resources.unload.shader: " + id + " NOT FOUND\n");
+      return false;
     }
+
+    shaders.erase(it);
+    core::Logger::log("resources.unload.shader: " + id + " SUCCESS\n");
+    return true;
+  }
+
+  resources::Shader* Resources::get_shader(const std::string& id) {
+    auto it = shaders.find(id);
+    if (it == shaders.end()) return nullptr;
+    return it->second.get();
+  }
 }

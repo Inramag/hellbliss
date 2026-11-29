@@ -21,9 +21,11 @@ namespace hellbliss {
     Resources& operator=(Resources&&) = default;
 
     resources::Texture* load_texture(const std::string& id, const std::string& path);
+    bool unload_texture(const std::string& id);
     resources::Texture* get_texture(const std::string& id);
 
     resources::Shader* load_shader(const std::string& id, const std::string& name);
+    bool unload_shader(const std::string& id);
     resources::Shader* get_shader(const std::string& id);
 
   private:
