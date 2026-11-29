@@ -1,9 +1,4 @@
-#include "hellbliss/resources/shader.hpp"
 #include <hellbliss/render/renderer.hpp>
-
-#include <hellbliss/resources.hpp>
-
-#include <glad/gl.h>
 
 namespace hellbliss::render {
   struct RendererVertex {
@@ -69,7 +64,7 @@ namespace hellbliss::render {
 
   void Renderer::prepare_batch(const resources::Shader& shader, GLuint texture, bool textured) {
     const bool shader_changed = batch_shader_ != &shader;
-     const bool texture_changed = batch_tex_ != texture || batch_texd_ != textured;
+    const bool texture_changed = batch_tex_ != texture || batch_texd_ != textured;
     
     if (!vertices_.empty() && (shader_changed || texture_changed)) flush();
 
@@ -129,7 +124,7 @@ namespace hellbliss::render {
     vertices_.push_back({x, y + height, r, g, b, a, 0.0f, 1.0f});
   }
 
-  void Renderer::draw_texture(vec2i pos, vec2i size, const resources::Texture& texture, Color color, const resources::Shader* req_shader) {
+  void Renderer::draw_texture(vec2i pos, vec2i size, const resources::Texture& texture, Color color, const resources::Shader* req_shader, vec2f uv) {
     if (size.x <= 0 || size.y <= 0) return;
     if (texture.id() == 0) return;
     if (!initialized_) return;
@@ -154,10 +149,10 @@ namespace hellbliss::render {
     const GLfloat b = static_cast<GLfloat>(color.b) / 255.0f;
     const GLfloat a = static_cast<GLfloat>(color.a) / 255.0f;
 
-    vertices_.push_back({x, y, r, g, b, a, 0.0f, 0.0f});
-    vertices_.push_back({x + width, y, r, g, b, a, 1.0f, 0.0f});
-    vertices_.push_back({x + width, y + height, r, g, b, a, 1.0f, 1.0f});
-    vertices_.push_back({x, y + height, r, g, b, a, 0.0f, 1.0f});
+    vertices_.push_back({x,         y,          r, g, b, a, 0.0f, 0.0f});
+    vertices_.push_back({x + width, y,          r, g, b, a, uv.x, 0.0f});
+    vertices_.push_back({x + width, y + height, r, g, b, a, uv.x, uv.y});
+    vertices_.push_back({x,         y + height, r, g, b, a, 0.0f, uv.y});
   }
 
   void Renderer::flush() {

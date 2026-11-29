@@ -4,12 +4,12 @@ in vec4 vcolor;
 in vec2 vuv;
 
 uniform sampler2D tex;
-uniform bool usetex;
+uniform bool use_tex;
 
 out vec4 FragColor;
 
 void main() {
     FragColor = vcolor;
 
-    if (usetex) FragColor *= texture(tex, vuv);
+    if (use_tex) FragColor *= texture(tex, vuv);
 }

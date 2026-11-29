@@ -9,11 +9,9 @@ namespace scripts {
     void start() override {
       Script::start();
       auto& engine = object().engine();
-      auto* shader = engine.resources().load_shader("default", "default");
+      auto& res = engine.resources();
+      auto* shader = res.load_shader("default", "default");
       if (shader) engine.renderer().initialize(*shader);
-
-      auto& scene = engine.scene();
-      scene.create_object<hellbliss::scripts::Sprite>();
     }
   };
 }

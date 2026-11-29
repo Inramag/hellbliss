@@ -5,6 +5,7 @@
 
 #include <hellbliss/color.h>
 #include <hellbliss/vec2i.h>
+#include <hellbliss/vec2f.h>
 
 #include <vector>
 
@@ -23,7 +24,7 @@ namespace hellbliss::render {
     void initialize(const resources::Shader& shader);
     
     void draw_rect(vec2i pos, vec2i size, Color color, const resources::Shader* shader = nullptr);
-    void draw_texture(vec2i pos, vec2i size, const resources::Texture& tex, Color color, const resources::Shader* shader = nullptr);
+    void draw_texture(vec2i pos, vec2i size, const resources::Texture& tex, Color color, const resources::Shader* shader = nullptr, vec2f uv = {1.0f, 1.0f});
 
     void flush();
 
