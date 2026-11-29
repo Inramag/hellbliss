@@ -43,6 +43,17 @@ namespace hellbliss {
     }
 
     template<ScriptConcept T>
+    bool remove_script() {
+      for (auto it = scripts_.begin(); it < scripts_.end(); it++)
+        if (dynamic_cast<T*>(it->get())) {
+          scripts_.erase(it);
+          return true;
+        }
+      
+      return false;
+    }
+
+    template<ScriptConcept T>
     T* get_script() {
       for (const auto& script : scripts_)
         if (auto* result = dynamic_cast<T*>(script.get()))
