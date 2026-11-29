@@ -14,7 +14,7 @@ namespace hellbliss {
   
     Object& object() { return *object_; }
 
-  protected:
+  private:
     virtual void start() {}
     virtual void update(float dt) {}
 

@@ -1,5 +1,8 @@
 #include <hellbliss/scene.hpp>
 
+#include <hellbliss/engine.hpp>
+#include <hellbliss/scripts/raycast.hpp>
+
 #include <algorithm>
 
 namespace hellbliss {
@@ -52,6 +55,69 @@ namespace hellbliss {
     for (auto& obj : pending_destroy_) {
       auto it = std::find_if(objects_.begin(), objects_.end(), [obj](const std::unique_ptr<Object>& ptr) { return ptr.get() == obj; });
       if (it != objects_.end()) objects_.erase(it);
+    }
+    
+    auto& mouse = engine_->mouse();
+    auto mpos = mouse.get_pos();
+
+    std::vector<Object*> draw_list;
+    collect_render_objects(objects_, draw_list);
+
+    std::stable_sort(draw_list.begin(), draw_list.end(), [](const Object* a, const Object* b) { return a->gpos().z < b->gpos().z; });
+
+    Object* target = nullptr;
+    for (auto it = draw_list.rbegin(); it != draw_list.rend(); ++it) {
+      auto* obj = *it;
+
+      auto* raycast = obj->get_script<scripts::Raycast>();
+      if (!raycast) continue;
+
+      auto pos = obj->gpos();
+
+      if (mpos.x >= pos.x && mpos.x < pos.x + obj->size.x && mpos.y >= pos.y && mpos.y < pos.y + obj->size.y) {
+        target = obj;
+        break;
+      }
+    }
+
+    // Hover
+    if (target != hovered_object_) {
+      if (hovered_object_) {
+        auto* raycast = hovered_object_->get_script<scripts::Raycast>();
+        if (raycast && raycast->on_hover_exit) raycast->on_hover_exit();
+      }
+
+      hovered_object_ = target;
+      if (hovered_object_) {
+        auto* raycast = hovered_object_->get_script<scripts::Raycast>();
+        if (raycast && raycast->on_hover_enter) raycast->on_hover_enter();
+      }
+    }
+
+    if (hovered_object_) {
+      auto* raycast = hovered_object_->get_script<scripts::Raycast>();
+      if (raycast && raycast->on_hover) raycast->on_hover();
+    }
+
+    // Mouse
+    constexpr int button = GLFW_MOUSE_BUTTON_LEFT;
+    if (mouse.is_down(button)) {
+      captured_object_ = hovered_object_;
+      if (captured_object_) {
+        auto* raycast = captured_object_->get_script<scripts::Raycast>();
+        if (raycast && raycast->on_mouse_down) raycast->on_mouse_down();
+      }
+    } else if (mouse.is_pressed(button)) {
+      if (captured_object_) {
+        auto* raycast = captured_object_->get_script<scripts::Raycast>();
+        if (raycast && raycast->on_mouse_hold) raycast->on_mouse_hold();
+      }
+    } else if (mouse.is_up(button)) {
+      if (captured_object_) {
+        auto* raycast = captured_object_->get_script<scripts::Raycast>();
+        if (raycast && raycast->on_mouse_up) raycast->on_mouse_up();
+      }
+      captured_object_ = nullptr;
     }
   }
 

@@ -28,8 +28,6 @@ namespace hellbliss {
 
       (ref.add_script<Scripts>(), ...);
 
-      ref.start();
-
       return ref;
     }
 
@@ -46,5 +44,8 @@ namespace hellbliss {
 
     std::vector<std::unique_ptr<Object>> objects_;
     std::vector<Object*> pending_destroy_;
+
+    Object* hovered_object_ = nullptr;
+    Object* captured_object_ = nullptr;
   };
 }

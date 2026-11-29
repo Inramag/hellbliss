@@ -17,11 +17,6 @@ namespace hellbliss {
     scene_->request_destroy(this);
   }
 
-  void Object::start() {
-    for (auto& script : scripts_) script->start();
-    for (auto& obj : children_) obj->start();
-  }
-
   void Object::update(float dt) {
     for (auto& script : scripts_) script->update(dt);
     for (auto& obj : children_) obj->update(dt);

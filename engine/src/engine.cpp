@@ -43,6 +43,8 @@ namespace hellbliss {
 
         scene_.update(dt);
         scene_.render();
+        
+        mouse_->update();
 
         renderer_.flush();
 

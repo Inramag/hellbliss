@@ -38,7 +38,12 @@ namespace hellbliss {
       script->object_ = this;
 
       T& ref = *script;
+      Script* base = script.get();
+      
       scripts_.push_back(std::move(script));
+
+      base->start();
+      
       return ref;
     }
 
@@ -68,7 +73,6 @@ namespace hellbliss {
 private:
     friend class Engine;
 
-    void start();
     void update(float dt);
     void render();
 
