@@ -1,5 +1,6 @@
 #include <hellbliss/engine.hpp>
 
+#include <memory>
 #include <unistd.h>
 
 namespace hellbliss {
@@ -10,6 +11,7 @@ namespace hellbliss {
   void Engine::create_window(vec2i size, const char *title) {
     window_ = std::make_unique<core::Window>(size.x, size.y, title);
     mouse_ = std::make_unique<input::Mouse>(*window_);
+    keyboard_ = std::make_unique<input::Keyboard>(*window_);
 
     std::filesystem::path exe;
 
@@ -45,6 +47,7 @@ namespace hellbliss {
         scene_.render();
         
         mouse_->update();
+        keyboard_->update();
 
         renderer_.flush();
 

@@ -5,6 +5,7 @@
 #include <hellbliss/scripts/raycast.hpp>
 
 #include "coin.hpp"
+#include "player.hpp"
 
 #include <random>
 
@@ -22,6 +23,8 @@ namespace scripts {
       bg.texture = res.load_texture("grass", "grass.png");
       bg.object().size = {5000, 5000};
       bg.tile_size = {200, 200};
+
+      engine.scene().create_object("player", nullptr, {400, 400, 0}, {20, 20}).add_script<scripts::Player>().object().add_script<hellbliss::scripts::Sprite>().color = {100, 200, 100};
 
       auto& btn = engine.scene().create_object("btn", nullptr, {20, 20, 0});
       btn.size = {100, 100};

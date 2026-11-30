@@ -18,6 +18,7 @@ namespace hellbliss::core {
 
     vec2i get_mouse_pos() const;
     bool is_button_pressed(int button) const;
+    bool is_key_pressed(int key) const;
 
   private:
     GLFWwindow* window = nullptr;

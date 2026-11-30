@@ -2,9 +2,11 @@
 
 #include <hellbliss/core/window.hpp>
 #include <hellbliss/input/mouse.hpp>
+#include <hellbliss/input/keyboard.hpp>
 #include <hellbliss/render/renderer.hpp>
 #include <hellbliss/resources.hpp>
 #include <hellbliss/scene.hpp>
+#include <memory>
 
 
 namespace hellbliss {
@@ -26,6 +28,7 @@ namespace hellbliss {
     
     core::Window& window() { return *window_; }
     input::Mouse& mouse() { return *mouse_; }
+    input::Keyboard& keyboard() { return *keyboard_; }
     render::Renderer& renderer() { return renderer_; }
     Resources& resources() { return *resources_; }
     Scene& scene() { return scene_; }
@@ -33,6 +36,7 @@ namespace hellbliss {
   private:
     std::unique_ptr<core::Window> window_;
     std::unique_ptr<input::Mouse> mouse_;
+    std::unique_ptr<input::Keyboard> keyboard_;
     render::Renderer renderer_;
     std::unique_ptr<Resources> resources_;
     Scene scene_;

@@ -68,4 +68,7 @@ namespace hellbliss::core {
   bool Window::is_button_pressed(int button) const {
     return glfwGetMouseButton(window, button);
   }
+  bool Window::is_key_pressed(int key) const {
+    return glfwGetKey(window, key) == GLFW_PRESS;
+  }
 }
