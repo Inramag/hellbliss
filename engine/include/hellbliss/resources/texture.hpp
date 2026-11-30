@@ -1,27 +1,30 @@
 #pragma once
 
+#include <hellbliss/resource.hpp>
+
+#include <hellbliss/vec2i.h>
+
 #include <glad/gl.h>
 
+namespace hellbliss {
+  class Resources;
+}
+
 namespace hellbliss::resources {
-  class Texture {
+  class Texture : public Resource {
+  friend Resources;
+
   public:
-    Texture(int width, int height, int channels, const unsigned char* pixels);
-    ~Texture();
+    GLuint gl_id() const;
+    vec2i size() const;
 
-    Texture(const Texture&) = delete;
-    Texture& operator=(const Texture&) = delete;
-
-    Texture(Texture&& other) noexcept;
-    Texture& operator=(Texture&& other) noexcept;
-
-    GLuint id() const { return _id; }
-    int width() const { return _width; }
-    int height() const { return _height; }
+    bool reload() override;
+    void unload() override;
 
   private:
-    GLuint _id = 0;
+    Texture(const std::string& id, const std::string& path);
 
-    int _width = 0;
-    int _height = 0;
+    GLuint gl_id_ = 0;
+    vec2i size_;
   };
 }

@@ -8,6 +8,7 @@ add_library(hellbliss STATIC
     src/object.cpp
 
     src/resources.cpp
+    src/resource.cpp
     src/resources/texture.cpp
     src/resources/shader.cpp
 

@@ -12,7 +12,7 @@ namespace hellbliss::render {
 
     def_shader_ = &shader;
 
-    const GLuint program = shader.id();
+    const GLuint program = shader.gl_id();
 
     viewport_loc_ = glGetUniformLocation(program, "viewport");
     tex_loc_ = glGetUniformLocation(program, "tex");
@@ -76,7 +76,7 @@ namespace hellbliss::render {
   bool Renderer::is_shader_valid(const resources::Shader* shader) const {
     if (!shader) return false;
 
-    const GLuint program = shader->id();
+    const GLuint program = shader->gl_id();
     if (program == 0 || glIsProgram(program) != GL_TRUE) return false;
 
     GLint linked = GL_FALSE;
@@ -126,13 +126,13 @@ namespace hellbliss::render {
 
   void Renderer::draw_texture(vec2i pos, vec2i size, const resources::Texture& texture, Color color, const resources::Shader* req_shader, vec2f uv) {
     if (size.x <= 0 || size.y <= 0) return;
-    if (texture.id() == 0) return;
+    if (!texture.initialized()) return;
     if (!initialized_) return;
 
     const auto* shader = resolve_shader(req_shader);
     if (!shader) return;
 
-    prepare_batch(*shader, texture.id(), true);
+    prepare_batch(*shader, texture.gl_id(), true);
 
     if (vertices_.size() >= max_rects * vertices_per_rect) {
         flush();
@@ -166,7 +166,7 @@ namespace hellbliss::render {
     }
 
     batch_shader_ = shader;
-    const GLuint program = shader->id();
+    const GLuint program = shader->gl_id();
 
     viewport_loc_ = glGetUniformLocation(program, "viewport");
     tex_loc_ = glGetUniformLocation(program, "tex");

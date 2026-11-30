@@ -20,8 +20,9 @@ namespace hellbliss::scripts {
         break;
 
       case TextureMode::fit: {
-        const float scale = std::min(static_cast<float>(obj.size.x) / texture->width(), static_cast<float>(obj.size.y) / texture->height());
-        vec2i size = {static_cast<int>(texture->width() * scale), static_cast<int>(texture->height() * scale)};
+        vec2i tsize = texture->size();
+        const float scale = std::min(static_cast<float>(obj.size.x) / tsize.x, static_cast<float>(obj.size.y) / tsize.y);
+        vec2i size = {static_cast<int>(tsize.x * scale), static_cast<int>(tsize.y * scale)};
         vec2i pos = {gpos.x + (obj.size.x - size.x) / 2, gpos.y + (obj.size.y - size.y) / 2};
         renderer.draw_texture(pos, size, *texture, color, shader);
         break;

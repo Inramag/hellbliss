@@ -1,9 +1,10 @@
 #include <hellbliss/resources/shader.hpp>
 
+#include <hellbliss/core/logger.hpp>
+
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
-#include <utility>
 
 namespace hellbliss::resources {
   namespace {
@@ -43,67 +44,84 @@ namespace hellbliss::resources {
     }
   }
 
-  Shader::Shader(const std::string& vertex_path, const std::string& fragment_path) {
-    GLuint vertex = compile_shader(GL_VERTEX_SHADER, read_file(vertex_path));
+  Shader::Shader(const std::string& id, const std::string& path) : Resource(id, Resource::Type::Shader, path) {
+    reload();
+  }
 
+  GLuint Shader::gl_id() const {
+    return gl_id_;
+  }
+
+  bool Shader::reload() {
+    unload();
+
+    core::Logger::log("resources.load.shader: " + path + " ");
+
+    GLuint vertex = 0;
     GLuint fragment = 0;
+    GLuint program = 0;
+
     try {
-      fragment = compile_shader(GL_FRAGMENT_SHADER, read_file(fragment_path));
-      _id = glCreateProgram();
+      vertex = compile_shader(GL_VERTEX_SHADER, read_file(path + ".vsh"));
+      fragment = compile_shader(GL_FRAGMENT_SHADER, read_file(path + ".fsh"));
 
-      glAttachShader(_id, vertex);
-      glAttachShader(_id, fragment);
-      glLinkProgram(_id);
+      program = glCreateProgram();
 
-      GLint success;
-      glGetProgramiv(_id, GL_LINK_STATUS, &success);
+      glAttachShader(program, vertex);
+      glAttachShader(program, fragment);
+      glLinkProgram(program);
+
+      GLint success = GL_FALSE;
+      glGetProgramiv(program, GL_LINK_STATUS, &success);
 
       if (!success) {
-        GLint length;
-        glGetProgramiv(_id, GL_INFO_LOG_LENGTH, &length);
+        GLint length = 0;
+        glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length);
 
         std::string log(length, '\0');
-        glGetProgramInfoLog(_id, length, nullptr, log.data());
-
-        glDeleteProgram(_id);
-        _id = 0;
+        glGetProgramInfoLog(program, length, nullptr, log.data());
 
         throw std::runtime_error("Shader linking failed:\n" + log);
       }
-    }
-    catch (...) {
+
       glDeleteShader(vertex);
+      glDeleteShader(fragment);
+
+      gl_id_ = program;
+      initialized_ = true;
+      ulocs_.clear();
+
+      core::Logger::log("\033[32mSUCCESS\033[0m\n");
+      return true;
+    }
+    catch (const std::exception& e) {
+      if (vertex) glDeleteShader(vertex);
       if (fragment) glDeleteShader(fragment);
-      throw;
-    }
+      if (program) glDeleteProgram(program);
 
-    glDeleteShader(vertex);
-    glDeleteShader(fragment);
+      core::Logger::log("\033[31mERROR\033[0m\n  " + std::string(e.what()) + "\n");
+      return false;
+    }
   }
 
-  Shader::~Shader() {
-    if (_id) glDeleteProgram(_id);
-  }
+  void Shader::unload() {
+    if (!initialized_) return;
 
-  Shader::Shader(Shader&& other) noexcept : _id(std::exchange(other._id, 0)), _ulocs(std::move(other._ulocs)) {}
-
-  Shader& Shader::operator=(Shader&& other) noexcept {
-    if (this != &other) {
-      if (_id) glDeleteProgram(_id);
-      
-      _id = std::exchange(other._id, 0);
-      _ulocs = std::move(other._ulocs);
+    if (gl_id_) {
+      glDeleteProgram(gl_id_);
+      gl_id_ = 0;
     }
 
-    return *this;
+    ulocs_.clear();
+    initialized_ = false;
   }
 
   GLint Shader::get_uloc(const std::string& name) {
-    auto it = _ulocs.find(name);
-    if (it != _ulocs.end()) return it->second;
+    auto it = ulocs_.find(name);
+    if (it != ulocs_.end()) return it->second;
 
-    GLint loc = glGetUniformLocation(_id, name.c_str());
-    _ulocs.emplace(name, loc);
+    GLint loc = glGetUniformLocation(gl_id_, name.c_str());
+    ulocs_.emplace(name, loc);
 
     return loc;
   }
