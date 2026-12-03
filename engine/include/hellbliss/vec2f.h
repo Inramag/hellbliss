@@ -1,25 +1,40 @@
 #pragma once
 
+struct vec2i;
+
 struct vec2f {
-  float x = 0, y = 0;
+  float x = 0.0f;
+  float y = 0.0f;
 
-  vec2f operator+(const vec2f& other) const {
-    return {x + other.x, y + other.y};
-  }
+  operator vec2i() const;
 
-  vec2f operator-(const vec2f& other) const {
-    return {x - other.x, y - other.y};
-  }
+  vec2f operator+(const vec2f& other) const;
+  vec2f operator-(const vec2f& other) const;
+  vec2f operator*(const vec2f& other) const;
+  vec2f operator/(const vec2f& other) const;
 
-  vec2f& operator+=(const vec2f& other) {
-    x += other.x;
-    y += other.y;
-    return *this;
-  }
+  vec2f operator+(const vec2i& other) const;
+  vec2f operator-(const vec2i& other) const;
+  vec2f operator*(const vec2i& other) const;
+  vec2f operator/(const vec2i& other) const;
 
-  vec2f& operator-=(const vec2f& other) {
-    x -= other.x;
-    y -= other.y;
-    return *this;
-  }
+  vec2f operator+(float value) const;
+  vec2f operator-(float value) const;
+  vec2f operator*(float value) const;
+  vec2f operator/(float value) const;
+
+  vec2f& operator+=(const vec2f& other);
+  vec2f& operator-=(const vec2f& other);
+  vec2f& operator*=(const vec2f& other);
+  vec2f& operator/=(const vec2f& other);
+    
+  vec2f& operator+=(const vec2i& other);
+  vec2f& operator-=(const vec2i& other);
+  vec2f& operator*=(const vec2i& other);
+  vec2f& operator/=(const vec2i& other);
+
+  vec2f& operator+=(float value);
+  vec2f& operator-=(float value);
+  vec2f& operator*=(float value);
+  vec2f& operator/=(float value);
 };

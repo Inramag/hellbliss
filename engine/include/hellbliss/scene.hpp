@@ -1,7 +1,8 @@
 #pragma once
 
-#include "hellbliss/script.hpp"
 #include <hellbliss/object.hpp>
+
+#include <hellbliss/camera.hpp>
 
 #include <memory>
 #include <vector>
@@ -34,8 +35,13 @@ namespace hellbliss {
     void request_destroy(Object* obj);
     void set_parent(Object& obj, Object* new_parent);
 
+    Camera& camera() {
+      return camera_;
+    }
+
   private:
     Engine* engine_ = nullptr;
+    Camera camera_;
 
     void update(float dt);
 

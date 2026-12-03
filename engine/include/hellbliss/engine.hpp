@@ -18,7 +18,7 @@ namespace hellbliss {
     Engine(const Engine&) = delete;
     Engine& operator=(const Engine&) = delete;
 
-    void create_window(vec2i size, const char* title);
+    void create_window(vec2i size, const char* title, resources::Texture::Mode mode = resources::Texture::Mode::fit);
     void run();
 
     template<ScriptConcept T>

@@ -1,17 +1,22 @@
+#include "hellbliss/resources/texture.hpp"
 #include <hellbliss/engine.hpp>
 
+#include <iostream>
 #include <memory>
 #include <unistd.h>
 
 namespace hellbliss {
   Engine::Engine() {
     scene_.engine_ = this;
+    renderer_.engine_ = this;
   }
   
-  void Engine::create_window(vec2i size, const char *title) {
-    window_ = std::make_unique<core::Window>(size.x, size.y, title);
+  void Engine::create_window(vec2i size, const char *title, resources::Texture::Mode mode) {
+    window_ = std::make_unique<core::Window>(size.x, size.y, title, this);
+    scene_.camera_.size_ = size;
     mouse_ = std::make_unique<input::Mouse>(*window_);
     keyboard_ = std::make_unique<input::Keyboard>(*window_);
+    renderer_.mode_ = mode;
 
     std::filesystem::path exe;
 
@@ -35,23 +40,23 @@ namespace hellbliss {
 
     while (!window_->should_close()) {
       auto now = clock::now();
-        float dt = std::chrono::duration<float>(now - prev).count();
-        prev = now;
+      float dt = std::chrono::duration<float>(now - prev).count();
+      prev = now;
 
-        window_->poll_events();
+      window_->poll_events();
 
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+      scene_.update(dt);
 
-        scene_.update(dt);
-        scene_.render();
-        
-        mouse_->update();
-        keyboard_->update();
+      renderer_.begin(scene_.camera_);
+      scene_.render();
+      renderer_.end();
 
-        renderer_.flush();
+      renderer_.present(window_->get_size());
 
-        window_->swap_buffers();
+      mouse_->update();
+      keyboard_->update();
+
+      window_->swap_buffers();
     }
   }
 }

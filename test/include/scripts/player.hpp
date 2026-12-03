@@ -17,6 +17,8 @@ namespace scripts {
       if (keyboard.is_pressed(GLFW_KEY_S)) obj.pos.y += (int)speed;
       if (keyboard.is_pressed(GLFW_KEY_A)) obj.pos.x -= (int)speed;
       if (keyboard.is_pressed(GLFW_KEY_D)) obj.pos.x += (int)speed;
+
+      obj.scene().camera().pos = obj.gpos().xy();
     }
   };
 }

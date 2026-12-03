@@ -7,7 +7,7 @@ namespace hellbliss::input {
   public:
     explicit Mouse(core::Window& window) : window_(window) {}
 
-    vec2i get_pos() {
+    std::optional<vec2i> get_pos() {
       return window_.get_mouse_pos();
     }
     

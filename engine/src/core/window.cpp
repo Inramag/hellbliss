@@ -1,5 +1,7 @@
 #include <hellbliss/core/window.hpp>
 
+#include <hellbliss/engine.hpp>
+
 #include <glad/gl.h>
 
 #include <stdexcept>
@@ -9,7 +11,7 @@ namespace hellbliss::core {
     glViewport(0, 0, w, h);
   }
   
-  Window::Window(int width, int height, const char* title) {
+  Window::Window(int width, int height, const char* title, Engine* engine) : engine_(engine) {
     if (!glfwInit()) throw std::runtime_error("Failed to initialize GLFW");
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -58,11 +60,39 @@ namespace hellbliss::core {
     glfwSwapBuffers(window);
   }
 
-  vec2i Window::get_mouse_pos() const {
-    double x, y;
-    glfwGetCursorPos(window, &x, &y);
+  vec2i Window::get_size() const {
+    int w, h;
+    glfwGetWindowSize(window, &w, &h);
+    return {w, h};
+  }
 
-    return {(int)x, (int)y};
+  std::optional<vec2i> Window::get_mouse_pos() const {
+    auto& camera = engine_->scene().camera();
+    vec2i csize = camera.size();
+    vec2i wsize = get_size();
+    if (wsize.x <= 0 || wsize.y <= 0 || csize.x <= 0 || csize.y <= 0) return std::nullopt;
+
+    vec2i mpos;
+    {
+      double x, y;
+      glfwGetCursorPos(window, &x, &y);
+      mpos = {(int)x, (int)y};
+    }
+
+    resources::Texture::Mode mode = engine_->renderer().mode();
+    vec2f screen_pos;
+    if (mode == resources::Texture::Mode::fit) {
+      const float scale = std::min(static_cast<float>(wsize.x) / csize.x, static_cast<float>(wsize.y) / csize.y);
+
+      vec2f rendered_size = (vec2f)csize * scale;
+      vec2f offset = (wsize - rendered_size) * 0.5f;
+      vec2f relative = mpos - offset;
+
+      if (relative.x < 0 || relative.y < 0 || relative.x >= rendered_size.x || relative.y >= rendered_size.y) return std::nullopt;
+      screen_pos = relative / scale;
+    } else screen_pos = (vec2f)mpos * csize / wsize;
+
+    return (screen_pos - (vec2f)csize * 0.5f) * camera.scale + camera.pos;
   }
 
   bool Window::is_button_pressed(int button) const {

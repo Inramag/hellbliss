@@ -59,6 +59,7 @@ namespace hellbliss {
     
     auto& mouse = engine_->mouse();
     auto mpos = mouse.get_pos();
+    if (!mpos.has_value()) return;
 
     std::vector<Object*> draw_list;
     collect_render_objects(objects_, draw_list);
@@ -73,8 +74,7 @@ namespace hellbliss {
       if (!raycast) continue;
 
       auto pos = obj->gpos();
-
-      if (mpos.x >= pos.x && mpos.x < pos.x + obj->size.x && mpos.y >= pos.y && mpos.y < pos.y + obj->size.y) {
+      if (mpos->x >= pos.x && mpos->x < pos.x + obj->size.x && mpos->y >= pos.y && mpos->y < pos.y + obj->size.y) {
         target = obj;
         break;
       }

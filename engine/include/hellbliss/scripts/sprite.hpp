@@ -10,13 +10,9 @@
 namespace hellbliss::scripts {
   class Sprite : public Script {
   public:
-    enum class TextureMode {
-      stretch, fit, tile
-    };
-    
     Color color{};
     resources::Texture* texture = nullptr;
-    TextureMode mode = TextureMode::stretch;
+    resources::Texture::Mode mode = resources::Texture::Mode::stretch;
     vec2i tile_size = {100, 100};
 
     resources::Shader* shader = nullptr;

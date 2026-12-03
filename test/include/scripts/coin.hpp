@@ -26,15 +26,17 @@ namespace scripts {
 
     void mouse_down() {
       auto mouse = object().engine().mouse().get_pos();
+      if (!mouse.has_value()) return;
       auto pos = object().gpos();
-      offset_ = (pos - mouse).xy();
+      offset_ = (pos - mouse.value()).xy();
     }
 
     void mouse_hold() {
       auto mouse = object().engine().mouse().get_pos();
+      if (!mouse.has_value()) return;
       auto pos = object().gpos();
 
-      object().set_gpos({mouse + offset_, pos.z});
+      object().set_gpos({mouse.value() + offset_, pos.z});
     }
 
     void mouse_up() {}

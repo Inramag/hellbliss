@@ -15,6 +15,10 @@ namespace hellbliss::resources {
   friend Resources;
 
   public:
+    enum struct Mode {
+      stretch, fit, tile
+    };
+    
     GLuint gl_id() const;
     vec2i size() const;
 

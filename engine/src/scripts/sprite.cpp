@@ -4,6 +4,8 @@
 
 #include <hellbliss/engine.hpp>
 
+using namespace hellbliss::resources;
+
 namespace hellbliss::scripts {
   void Sprite::render() {
     auto& obj = object();
@@ -15,11 +17,11 @@ namespace hellbliss::scripts {
     }
 
     switch(mode) {
-      case TextureMode::stretch:
+      case Texture::Mode::stretch:
         renderer.draw_texture(gpos, obj.size, *texture, color, shader);
         break;
 
-      case TextureMode::fit: {
+      case Texture::Mode::fit: {
         vec2i tsize = texture->size();
         const float scale = std::min(static_cast<float>(obj.size.x) / tsize.x, static_cast<float>(obj.size.y) / tsize.y);
         vec2i size = {static_cast<int>(tsize.x * scale), static_cast<int>(tsize.y * scale)};
@@ -28,7 +30,7 @@ namespace hellbliss::scripts {
         break;
       }
 
-      case TextureMode::tile:
+      case Texture::Mode::tile:
         renderer.draw_texture(gpos, obj.size, *texture, color, shader, {static_cast<float>(obj.size.x) / tile_size.x, static_cast<float>(obj.size.y) / tile_size.y});
         break;
     }

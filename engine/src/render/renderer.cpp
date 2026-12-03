@@ -1,11 +1,17 @@
 #include <hellbliss/render/renderer.hpp>
 
+#include <hellbliss/engine.hpp>
+
 namespace hellbliss::render {
   struct RendererVertex {
     GLfloat x, y;
     GLfloat r, g, b, a;
     GLfloat u, v;
   };
+
+  resources::Texture::Mode Renderer::mode() const {
+    return mode_;
+  }
 
   void Renderer::initialize(const resources::Shader& shader) {
     if (initialized_) return;
@@ -107,21 +113,23 @@ namespace hellbliss::render {
 
     if (vertices_.size() >= max_rects * vertices_per_rect) flush();
 
-    const GLfloat x = static_cast<GLfloat>(pos.x);
-    const GLfloat y = static_cast<GLfloat>(pos.y);
+    const vec2f p1 = transform(pos), p2 = transform(pos + size);
 
-    const GLfloat width = static_cast<GLfloat>(size.x);
-    const GLfloat height = static_cast<GLfloat>(size.y);
+    const GLfloat x = p1.x;
+    const GLfloat y = p1.y;
+
+    const GLfloat width = p2.x - p1.x;
+    const GLfloat height = p2.y - p1.y;
 
     const GLfloat r = static_cast<GLfloat>(color.r) / 255.0f;
     const GLfloat g = static_cast<GLfloat>(color.g) / 255.0f;
     const GLfloat b = static_cast<GLfloat>(color.b) / 255.0f;
     const GLfloat a = static_cast<GLfloat>(color.a) / 255.0f;
 
-    vertices_.push_back({x, y, r, g, b, a, 0.0f, 0.0f});
-    vertices_.push_back({x + width, y, r, g, b, a, 1.0f, 0.0f});
+    vertices_.push_back({x,         y,          r, g, b, a, 0.0f, 0.0f});
+    vertices_.push_back({x + width, y,          r, g, b, a, 1.0f, 0.0f});
     vertices_.push_back({x + width, y + height, r, g, b, a, 1.0f, 1.0f});
-    vertices_.push_back({x, y + height, r, g, b, a, 0.0f, 1.0f});
+    vertices_.push_back({x,         y + height, r, g, b, a, 0.0f, 1.0f});
   }
 
   void Renderer::draw_texture(vec2i pos, vec2i size, const resources::Texture& texture, Color color, const resources::Shader* req_shader, vec2f uv) {
@@ -138,11 +146,13 @@ namespace hellbliss::render {
         flush();
     }
 
-    const GLfloat x = static_cast<GLfloat>(pos.x);
-    const GLfloat y = static_cast<GLfloat>(pos.y);
+    const vec2f p1 = transform(pos), p2 = transform(pos + size);
 
-    const GLfloat width = static_cast<GLfloat>(size.x);
-    const GLfloat height = static_cast<GLfloat>(size.y);
+    const GLfloat x = p1.x;
+    const GLfloat y = p1.y;
+
+    const GLfloat width = p2.x - p1.x;
+    const GLfloat height = p2.y - p1.y;
 
     const GLfloat r = static_cast<GLfloat>(color.r) / 255.0f;
     const GLfloat g = static_cast<GLfloat>(color.g) / 255.0f;
@@ -153,6 +163,106 @@ namespace hellbliss::render {
     vertices_.push_back({x + width, y,          r, g, b, a, uv.x, 0.0f});
     vertices_.push_back({x + width, y + height, r, g, b, a, uv.x, uv.y});
     vertices_.push_back({x,         y + height, r, g, b, a, 0.0f, uv.y});
+  }
+
+  vec2f Renderer::transform(vec2i pos) const {
+    auto& camera = engine_->scene().camera();
+    return (pos - camera.pos) / camera.scale + (vec2f)camera.size() * 0.5f;
+  }
+
+  void Renderer::begin(const Camera& camera) {
+    if (!initialized_) return;
+
+    flush();
+
+    camera_ = &camera;
+    vec2i size = camera.size();
+
+    if (!framebuffer_) {
+      glGenFramebuffers(1, &framebuffer_);
+      glGenTextures(1, &framebuffer_texture_);
+
+      glBindTexture(GL_TEXTURE_2D, framebuffer_texture_);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size.x, size.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+      glBindFramebuffer(GL_FRAMEBUFFER, framebuffer_);
+      glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, framebuffer_texture_, 0);
+
+      if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDeleteFramebuffers(1, &framebuffer_);
+        glDeleteTextures(1, &framebuffer_texture_);
+
+        framebuffer_ = 0;
+        framebuffer_texture_ = 0;
+        camera_ = nullptr;
+        return;
+      }
+    } else glBindFramebuffer(GL_FRAMEBUFFER, framebuffer_);
+
+    glViewport(0, 0, size.x, size.y);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+  }
+
+  void Renderer::end() {
+    if (!camera_) return;
+
+    flush();
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    vec2i size = engine_->window().get_size();
+    glViewport(0, 0, size.x, size.y);
+
+    camera_ = nullptr;
+  }
+
+  void Renderer::present(vec2i window_size) {
+    if (!initialized_ || !framebuffer_texture_) return;
+
+    const vec2i source_size = engine_->scene().camera().size();
+    if (source_size.x <= 0 || source_size.y <= 0 || window_size.x <= 0 || window_size.y <= 0) return;
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, window_size.x, window_size.y);
+
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    float width = static_cast<float>(window_size.x);
+    float height = static_cast<float>(window_size.y);
+    if (mode_ == resources::Texture::Mode::fit) {
+      const float scale = std::min(
+        width / static_cast<float>(source_size.x),
+        height / static_cast<float>(source_size.y)
+      );
+
+      width = source_size.x * scale;
+      height = source_size.y * scale;
+    }
+
+    const float x = (window_size.x - width) * 0.5f;
+    const float y = (window_size.y - height) * 0.5f;
+
+    const auto* shader = resolve_shader(nullptr);
+    if (!shader) return;
+
+    prepare_batch(*shader, framebuffer_texture_, true);
+
+    vertices_.push_back({x,         y,          1, 1, 1, 1, 0, 1});
+    vertices_.push_back({x + width, y,          1, 1, 1, 1, 1, 1});
+    vertices_.push_back({x + width, y + height, 1, 1, 1, 1, 1, 0});
+    vertices_.push_back({x,         y + height, 1, 1, 1, 1, 0, 0});
+
+    glDisable(GL_BLEND);
+    flush();
+    glEnable(GL_BLEND);
   }
 
   void Renderer::flush() {
