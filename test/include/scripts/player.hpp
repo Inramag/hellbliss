@@ -4,6 +4,8 @@
 
 #include <hellbliss/engine.hpp>
 
+#include <cmath>
+
 namespace scripts {
   class Player : public hellbliss::Script {
   public:
@@ -18,7 +20,11 @@ namespace scripts {
       if (keyboard.is_pressed(GLFW_KEY_A)) obj.pos.x -= (int)speed;
       if (keyboard.is_pressed(GLFW_KEY_D)) obj.pos.x += (int)speed;
 
-      obj.scene().camera().pos = obj.gpos().xy();
+      float scroll = obj.engine().mouse().get_scroll();
+
+      hellbliss::Camera& camera = obj.engine().scene().camera();
+      camera.pos = obj.gpos().xy();
+      camera.scale = std::max(0.1f, camera.scale * std::pow(1.1f, -scroll));
     }
   };
 }

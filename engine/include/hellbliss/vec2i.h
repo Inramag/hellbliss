@@ -23,6 +23,11 @@ struct vec2i {
   vec2i operator*(int value) const;
   vec2i operator/(int value) const;
 
+  vec2f operator+(float value) const;
+  vec2f operator-(float value) const;
+  vec2f operator*(float value) const;
+  vec2f operator/(float value) const;
+
   vec2i& operator+=(const vec2i& other);
   vec2i& operator-=(const vec2i& other);
   vec2i& operator*=(const vec2i& other);

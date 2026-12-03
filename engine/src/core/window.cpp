@@ -2,10 +2,6 @@
 
 #include <hellbliss/engine.hpp>
 
-#include <glad/gl.h>
-
-#include <stdexcept>
-
 namespace hellbliss::core {
   void viewport_size_callback(GLFWwindow* window, int w, int h) {
     glViewport(0, 0, w, h);
@@ -34,6 +30,10 @@ namespace hellbliss::core {
 
       throw std::runtime_error("failed to initialize GLAD");
     }
+
+    glfwSetScrollCallback(window, [](GLFWwindow* w, double x, double y) {
+                            static_cast<input::Mouse*>(glfwGetWindowUserPointer(w))->scroll_ += static_cast<float>(y);
+                          });
 
     glfwSetFramebufferSizeCallback(window, viewport_size_callback);
 

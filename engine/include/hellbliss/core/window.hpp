@@ -13,6 +13,8 @@ namespace hellbliss {
 
 namespace hellbliss::core {
   class Window {
+    friend Engine;
+    
   public:
     Window(int width, int height, const char* title, Engine* engine);
     ~Window();

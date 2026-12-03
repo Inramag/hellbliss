@@ -18,6 +18,11 @@ vec2i vec2i::operator-(int value) const { return {x - value, y - value}; }
 vec2i vec2i::operator*(int value) const { return {x * value, y * value}; }
 vec2i vec2i::operator/(int value) const { return {x / value, y / value}; }
 
+vec2f vec2i::operator+(float value) const { return {x + value, y + value}; }
+vec2f vec2i::operator-(float value) const { return {x - value, y - value}; }
+vec2f vec2i::operator*(float value) const { return {x * value, y * value}; }
+vec2f vec2i::operator/(float value) const { return {x / value, y / value}; }
+
 vec2i& vec2i::operator+=(const vec2i& other) { x += other.x; y += other.y; return *this; }
 vec2i& vec2i::operator-=(const vec2i& other) { x -= other.x; y -= other.y; return *this; }
 vec2i& vec2i::operator*=(const vec2i& other) { x *= other.x; y *= other.y; return *this; }

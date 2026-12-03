@@ -16,8 +16,9 @@ namespace hellbliss {
     keyboard_ = std::make_unique<input::Keyboard>(*window_);
     renderer_.mode_ = mode;
 
-    std::filesystem::path exe;
+    glfwSetWindowUserPointer(window_->window, mouse_.get());
 
+    std::filesystem::path exe;
     {
       char buffer[4096];
       ssize_t l = readlink("/proc/self/exe", buffer, sizeof(buffer) - 1);

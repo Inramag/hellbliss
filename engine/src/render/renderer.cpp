@@ -167,7 +167,7 @@ namespace hellbliss::render {
 
   vec2f Renderer::transform(vec2i pos) const {
     auto& camera = engine_->scene().camera();
-    return (pos - camera.pos) / camera.scale + (vec2f)camera.size() * 0.5f;
+    return (pos - camera.pos) / camera.scale + camera.size() * 0.5f;
   }
 
   void Renderer::begin(const Camera& camera) {
