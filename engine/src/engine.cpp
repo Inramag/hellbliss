@@ -1,8 +1,6 @@
-#include "hellbliss/resources/texture.hpp"
 #include <hellbliss/engine.hpp>
 
-#include <iostream>
-#include <memory>
+#include <thread>
 #include <unistd.h>
 
 namespace hellbliss {
@@ -39,9 +37,9 @@ namespace hellbliss {
     auto prev = clock::now();
 
     while (!window_->should_close()) {
-      auto now = clock::now();
-      float dt = std::chrono::duration<float>(now - prev).count();
-      prev = now;
+      auto start = clock::now();
+      float dt = std::chrono::duration<float>(start - prev).count();
+      prev = start;
 
       window_->poll_events();
 
@@ -57,6 +55,16 @@ namespace hellbliss {
       keyboard_->update();
 
       window_->swap_buffers();
+
+      if (target_fps_ > 0) {
+        auto remaining = frame_time_ - (clock::now() - start);
+        if (remaining > decltype(remaining)::zero()) std::this_thread::sleep_for(remaining);
+      }
     }
+  }
+
+  void Engine::set_fps(unsigned int fps) {
+    target_fps_ = fps;
+    frame_time_ = fps == 0 ? std::chrono::duration<double>::zero() : std::chrono::duration<double>(1.0 / fps);
   }
 }

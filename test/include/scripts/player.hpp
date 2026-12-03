@@ -11,7 +11,7 @@ namespace scripts {
       auto& obj = object();
       auto& keyboard = obj.engine().keyboard();
 
-      const float speed = 1000.0f * dt;
+      const float speed = 400.0f * dt;
 
       if (keyboard.is_pressed(GLFW_KEY_W)) obj.pos.y -= (int)speed;
       if (keyboard.is_pressed(GLFW_KEY_S)) obj.pos.y += (int)speed;

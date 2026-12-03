@@ -14,6 +14,8 @@ namespace scripts {
   private:
     void start() override {
       auto& engine = object().engine();
+      engine.set_fps(60);
+      
       auto& res = engine.resources();
       auto* shader = res.load_shader("default", "default");
       if (shader) engine.renderer().initialize(*shader);
