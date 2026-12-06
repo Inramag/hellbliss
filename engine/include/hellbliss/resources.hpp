@@ -20,6 +20,7 @@ namespace hellbliss {
     Resources(Resources&&) = default;
     Resources& operator=(Resources&&) = default;
 
+    resources::Texture* create_texture(const std::string& id);
     resources::Texture* load_texture(const std::string& id, const std::string& path);
     bool unload_texture(const std::string& id);
     resources::Texture* get_texture(const std::string& id);

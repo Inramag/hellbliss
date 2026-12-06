@@ -11,6 +11,22 @@ namespace hellbliss {
   Resources::Resources(std::filesystem::path resources) {
     resources_ = resources;
   }
+
+  resources::Texture* Resources::create_texture(const std::string& id) {
+    if (textures.find(id) != textures.end()) {
+      core::Logger::log("resources.create.texture: ");
+      core::Logger::log("\033[31mERROR\033[0m\n");
+      core::Logger::log("  Texture with id '" + id + "' already exists\n");
+      return nullptr;
+    }
+
+    auto texture = std::unique_ptr<resources::Texture>(new resources::Texture(id, ""));
+    auto* res = texture.get();
+
+    textures.emplace(id, std::move(texture));
+
+    return res;
+  }
   
   resources::Texture* Resources::load_texture(const std::string& id, const std::string& name) {
     if (textures.find(id) != textures.end()) {

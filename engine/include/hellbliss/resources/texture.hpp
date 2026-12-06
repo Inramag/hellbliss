@@ -22,6 +22,8 @@ namespace hellbliss::resources {
     GLuint gl_id() const;
     vec2i size() const;
 
+    bool load(const unsigned char* pixels, vec2i size, GLenum format);
+
     bool reload() override;
     void unload() override;
 
@@ -30,5 +32,6 @@ namespace hellbliss::resources {
 
     GLuint gl_id_ = 0;
     vec2i size_;
+    int channels_ = 0;
   };
 }
