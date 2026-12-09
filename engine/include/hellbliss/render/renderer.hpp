@@ -34,9 +34,9 @@ namespace hellbliss::render {
     void initialize(const resources::Shader& shader);
     
     void draw_rect(vec2i pos, vec2i size, Color color, const resources::Shader* shader = nullptr);
-    void draw_texture(vec2i pos, vec2i size, const resources::Texture& tex, Color color, const resources::Shader* shader = nullptr, vec2f uv = {1.0f, 1.0f});
+    void draw_texture(vec2i pos, vec2i size, const resources::Texture& tex, Color color = {255, 255, 255, 255}, const resources::Shader* shader = nullptr, vec2f uv = {1.0f, 1.0f});
 
-    vec2f transform(vec2i pos) const;
+    vec2f transform(vec2f pos) const;
     
     void begin(const Camera& camera);
     void end();
@@ -59,9 +59,8 @@ namespace hellbliss::render {
       float u, v;
     };
 
-    static constexpr std::size_t max_rects = 2000;
-    static constexpr std::size_t vertices_per_rect = 4;
-    static constexpr std::size_t indices_per_rect = 6;
+    static constexpr std::size_t max_vertices = 12000;
+    static constexpr std::size_t max_indices = 18000;
 
     void prepare_batch(const resources::Shader& shader, GLuint texture, bool textured);
 
@@ -81,6 +80,7 @@ namespace hellbliss::render {
     bool batch_texd_ = false;
 
     std::vector<Vertex> vertices_;
+    std::vector<GLuint> indices_;
 
     bool initialized_ = false;
   };

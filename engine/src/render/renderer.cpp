@@ -1,3 +1,4 @@
+#include "hellbliss/resources/shader.hpp"
 #include <hellbliss/render/renderer.hpp>
 
 #include <hellbliss/engine.hpp>
@@ -24,22 +25,8 @@ namespace hellbliss::render {
     tex_loc_ = glGetUniformLocation(program, "tex");
     use_tex_loc_ = glGetUniformLocation(program, "use_tex");
 
-    vertices_.reserve(max_rects * vertices_per_rect);
-
-    std::vector<GLuint> indices;
-    indices.reserve(max_rects * indices_per_rect);
-
-    for (std::size_t i = 0; i < max_rects; ++i) {
-      const GLuint offset = static_cast<GLuint>(i * vertices_per_rect);
-
-      indices.push_back(offset + 0);
-      indices.push_back(offset + 1);
-      indices.push_back(offset + 2);
-
-      indices.push_back(offset + 2);
-      indices.push_back(offset + 3);
-      indices.push_back(offset + 0);
-    }
+    vertices_.reserve(max_vertices);
+    indices_.reserve(max_indices);
 
     glGenVertexArrays(1, &vao_);
     glGenBuffers(1, &vbo_);
@@ -48,10 +35,10 @@ namespace hellbliss::render {
     glBindVertexArray(vao_);
 
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(max_rects * vertices_per_rect * sizeof(RendererVertex)), nullptr, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(max_vertices * sizeof(RendererVertex)), nullptr, GL_DYNAMIC_DRAW);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo_);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(indices.size() * sizeof(GLuint)), indices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(max_indices * sizeof(GLuint)), nullptr, GL_DYNAMIC_DRAW);
 
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(RendererVertex), nullptr);
     glEnableVertexAttribArray(0);
@@ -111,39 +98,8 @@ namespace hellbliss::render {
 
     prepare_batch(*shader, 0, false);
 
-    if (vertices_.size() >= max_rects * vertices_per_rect) flush();
-
-    const vec2f p1 = transform(pos), p2 = transform(pos + size);
-
-    const GLfloat x = p1.x;
-    const GLfloat y = p1.y;
-
-    const GLfloat width = p2.x - p1.x;
-    const GLfloat height = p2.y - p1.y;
-
-    const GLfloat r = static_cast<GLfloat>(color.r) / 255.0f;
-    const GLfloat g = static_cast<GLfloat>(color.g) / 255.0f;
-    const GLfloat b = static_cast<GLfloat>(color.b) / 255.0f;
-    const GLfloat a = static_cast<GLfloat>(color.a) / 255.0f;
-
-    vertices_.push_back({x,         y,          r, g, b, a, 0.0f, 0.0f});
-    vertices_.push_back({x + width, y,          r, g, b, a, 1.0f, 0.0f});
-    vertices_.push_back({x + width, y + height, r, g, b, a, 1.0f, 1.0f});
-    vertices_.push_back({x,         y + height, r, g, b, a, 0.0f, 1.0f});
-  }
-
-  void Renderer::draw_texture(vec2i pos, vec2i size, const resources::Texture& texture, Color color, const resources::Shader* req_shader, vec2f uv) {
-    if (size.x <= 0 || size.y <= 0) return;
-    if (!texture.initialized()) return;
-    if (!initialized_) return;
-
-    const auto* shader = resolve_shader(req_shader);
-    if (!shader) return;
-
-    prepare_batch(*shader, texture.gl_id(), true);
-
-    if (vertices_.size() >= max_rects * vertices_per_rect) {
-        flush();
+    if (vertices_.size() + 4 > max_vertices || indices_.size() + 6 > max_indices) {
+      flush();
     }
 
     const vec2f p1 = transform(pos), p2 = transform(pos + size);
@@ -159,13 +115,54 @@ namespace hellbliss::render {
     const GLfloat b = static_cast<GLfloat>(color.b) / 255.0f;
     const GLfloat a = static_cast<GLfloat>(color.a) / 255.0f;
 
+    const GLuint offset = static_cast<GLuint>(vertices_.size());
+    
+    vertices_.push_back({x,         y,          r, g, b, a, 0.0f, 0.0f});
+    vertices_.push_back({x + width, y,          r, g, b, a, 1.0f, 0.0f});
+    vertices_.push_back({x + width, y + height, r, g, b, a, 1.0f, 1.0f});
+    vertices_.push_back({x,         y + height, r, g, b, a, 0.0f, 1.0f});
+
+    indices_.insert(indices_.end(), {offset + 0, offset + 1, offset + 2, offset + 2, offset + 3, offset + 0});
+  }
+
+  void Renderer::draw_texture(vec2i pos, vec2i size, const resources::Texture& texture, Color color, const resources::Shader* req_shader, vec2f uv) {
+    if (size.x <= 0 || size.y <= 0) return;
+    if (!texture.initialized()) return;
+    if (!initialized_) return;
+
+    const auto* shader = resolve_shader(req_shader);
+    if (!shader) return;
+
+    prepare_batch(*shader, texture.gl_id(), true);
+
+    if (vertices_.size() + 4 > max_vertices || indices_.size() + 6 > max_indices) {
+      flush();
+    }
+
+    const vec2f p1 = transform(pos), p2 = transform(pos + size);
+
+    const GLfloat x = p1.x;
+    const GLfloat y = p1.y;
+
+    const GLfloat width = p2.x - p1.x;
+    const GLfloat height = p2.y - p1.y;
+
+    const GLfloat r = static_cast<GLfloat>(color.r) / 255.0f;
+    const GLfloat g = static_cast<GLfloat>(color.g) / 255.0f;
+    const GLfloat b = static_cast<GLfloat>(color.b) / 255.0f;
+    const GLfloat a = static_cast<GLfloat>(color.a) / 255.0f;
+
+    const GLuint offset = static_cast<GLuint>(vertices_.size());
+
     vertices_.push_back({x,         y,          r, g, b, a, 0.0f, 0.0f});
     vertices_.push_back({x + width, y,          r, g, b, a, uv.x, 0.0f});
     vertices_.push_back({x + width, y + height, r, g, b, a, uv.x, uv.y});
     vertices_.push_back({x,         y + height, r, g, b, a, 0.0f, uv.y});
+
+    indices_.insert(indices_.end(), {offset + 0, offset + 1, offset + 2, offset + 2, offset + 3, offset + 0});
   }
 
-  vec2f Renderer::transform(vec2i pos) const {
+  vec2f Renderer::transform(vec2f pos) const {
     auto& camera = engine_->scene().camera();
     return (pos - camera.pos) / camera.scale + camera.size() * 0.5f;
   }
@@ -260,9 +257,10 @@ namespace hellbliss::render {
     vertices_.push_back({x + width, y + height, 1, 1, 1, 1, 1, 0});
     vertices_.push_back({x,         y + height, 1, 1, 1, 1, 0, 0});
 
-    glDisable(GL_BLEND);
+    const GLuint offset = static_cast<GLuint>(vertices_.size() - 4);
+    indices_.insert(indices_.end(), {offset + 0, offset + 1, offset + 2, offset + 2, offset + 3, offset + 0});
+
     flush();
-    glEnable(GL_BLEND);
   }
 
   void Renderer::flush() {
@@ -271,6 +269,7 @@ namespace hellbliss::render {
     const auto* shader = resolve_shader(batch_shader_);
     if (!shader) {
       vertices_.clear();
+      indices_.clear();
       batch_shader_ = nullptr;
       return;
     }
@@ -287,6 +286,7 @@ namespace hellbliss::render {
 
     if (viewport[2] <= 0 || viewport[3] <= 0) {
       vertices_.clear();
+      indices_.clear();
       return;
     }
 
@@ -310,12 +310,16 @@ namespace hellbliss::render {
 
     glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(vertices_.size() * sizeof(RendererVertex)), vertices_.data());
 
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(vertices_.size() / vertices_per_rect * indices_per_rect), GL_UNSIGNED_INT, nullptr);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo_);
+    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(indices_.size() * sizeof(GLuint)), indices_.data());
+
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices_.size()), GL_UNSIGNED_INT, nullptr);
 
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
     glUseProgram(0);
 
     vertices_.clear();
+    indices_.clear();
   }
 }
