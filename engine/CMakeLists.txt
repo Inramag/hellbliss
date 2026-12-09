@@ -2,6 +2,7 @@ add_library(hellbliss STATIC
     src/stb/stb_image.cpp
 
     src/vec2.cpp
+    src/vec3.cpp
 
     src/engine.cpp
     src/core/window.cpp

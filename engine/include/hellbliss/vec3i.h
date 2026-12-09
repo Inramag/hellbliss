@@ -1,37 +1,49 @@
 #pragma once
 
-#include <hellbliss/vec2i.h>
+struct vec2i;
+struct vec3f;
 
 struct vec3i {
-  int x = 0, y = 0, z = 0;
+  int x = 0;
+  int y = 0;
+  int z = 0;
 
-  vec3i() = default;
-  vec3i(int x, int y, int z) : x(x), y(y), z(z) {}
-  vec3i(const vec2i& xy, int z = 0) : x(xy.x), y(xy.y), z(z) {}
+  vec2i xy() const;
 
-  vec2i xy() const {
-    return {x, y};
-  }
+  operator vec3f() const;
 
-  vec3i operator+(const vec3i& other) const {
-    return {x + other.x, y + other.y, z + other.z};
-  }
+  vec3i operator+(const vec3i& other) const;
+  vec3i operator-(const vec3i& other) const;
+  vec3i operator*(const vec3i& other) const;
+  vec3i operator/(const vec3i& other) const;
 
-  vec3i operator-(const vec3i& other) const {
-    return {x - other.x, y - other.y, z - other.z};
-  }
+  vec3f operator+(const vec3f& other) const;
+  vec3f operator-(const vec3f& other) const;
+  vec3f operator*(const vec3f& other) const;
+  vec3f operator/(const vec3f& other) const;
 
-  vec3i& operator+=(const vec3i& other) {
-    x += other.x;
-    y += other.y;
-    z += other.z;
-    return *this;
-  }
+  vec3i operator+(int value) const;
+  vec3i operator-(int value) const;
+  vec3i operator*(int value) const;
+  vec3i operator/(int value) const;
 
-  vec3i& operator-=(const vec3i& other) {
-    x -= other.x;
-    y -= other.y;
-    z -= other.z;
-    return *this;
-  }
+  vec3f operator+(float value) const;
+  vec3f operator-(float value) const;
+  vec3f operator*(float value) const;
+  vec3f operator/(float value) const;
+
+  vec3i& operator+=(const vec3i& other);
+  vec3i& operator-=(const vec3i& other);
+  vec3i& operator*=(const vec3i& other);
+  vec3i& operator/=(const vec3i& other);
+
+  vec3i& operator+=(const vec3f& other);
+  vec3i& operator-=(const vec3f& other);
+  vec3i& operator*=(const vec3f& other);
+  vec3i& operator/=(const vec3f& other);
+
+  vec3i& operator+=(int value);
+  vec3i& operator-=(int value);
+  vec3i& operator*=(int value);
+  vec3i& operator/=(int value);
 };
