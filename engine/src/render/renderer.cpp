@@ -162,6 +162,36 @@ namespace hellbliss::render {
     indices_.insert(indices_.end(), {offset + 0, offset + 1, offset + 2, offset + 2, offset + 3, offset + 0});
   }
 
+  void Renderer::draw_texture_triangle(vec2f p0, vec2f p1, vec2f p2, vec2f uv0, vec2f uv1, vec2f uv2, const resources::Texture& texture, Color color, const resources::Shader* req_shader) {
+    if (!texture.initialized() || !initialized_) return;
+
+    const auto* shader = resolve_shader(req_shader);
+    if (!shader) return;
+
+    prepare_batch(*shader, texture.gl_id(), true);
+
+    if (vertices_.size() + 3 > max_vertices || indices_.size() + 3 > max_indices) {
+      flush();
+    }
+
+    p0 = transform(p0);
+    p1 = transform(p1);
+    p2 = transform(p2);
+
+    const GLfloat r = static_cast<GLfloat>(color.r) / 255.0f;
+    const GLfloat g = static_cast<GLfloat>(color.g) / 255.0f;
+    const GLfloat b = static_cast<GLfloat>(color.b) / 255.0f;
+    const GLfloat a = static_cast<GLfloat>(color.a) / 255.0f;
+
+    const GLuint offset = static_cast<GLuint>(vertices_.size());
+    
+    vertices_.push_back({p0.x, p0.y, r, g, b, a, uv0.x, uv0.y});
+    vertices_.push_back({p1.x, p1.y, r, g, b, a, uv1.x, uv1.y});
+    vertices_.push_back({p2.x, p2.y, r, g, b, a, uv2.x, uv2.y});
+
+    indices_.insert(indices_.end(), {offset, offset + 1, offset + 2});
+  }
+
   vec2f Renderer::transform(vec2f pos) const {
     auto& camera = engine_->scene().camera();
     return (pos - camera.pos) / camera.scale + camera.size() * 0.5f;

@@ -35,6 +35,7 @@ namespace hellbliss::render {
     
     void draw_rect(vec2i pos, vec2i size, Color color, const resources::Shader* shader = nullptr);
     void draw_texture(vec2i pos, vec2i size, const resources::Texture& tex, Color color = {255, 255, 255, 255}, const resources::Shader* shader = nullptr, vec2f uv = {1.0f, 1.0f});
+    void draw_texture_triangle(vec2f p0, vec2f p1, vec2f p2, vec2f uv0, vec2f uv1, vec2f uv2, const resources::Texture& tex, Color color = {255, 255, 255, 255}, const resources::Shader* shader = nullptr);
 
     vec2f transform(vec2f pos) const;
     
